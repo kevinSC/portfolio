@@ -1,27 +1,42 @@
 # Portfolio
 
-A bilingual developer portfolio focused on full-stack engineering, React and user experience.
+A bilingual developer portfolio built with React and TypeScript. The default
+interface uses neutral Spanish. Switch to English with the ES/EN controls.
+The four project cards describe Nexo, SeatFlow, Physics Lab and Forma.
 
-## Primer hito local
+## Run locally
 
-Portada en React y TypeScript con selector ES/EN. Nexo, SeatFlow, Physics Lab y Forma son propuestas para revisión, no aplicaciones publicadas. Los textos e ilustraciones están en `src/main.tsx`; la paleta y el diseño responsive, en `src/style.css`.
-
-### Ejecutar
-
-Con Node.js 22.13+ de la serie 22, npm y las dependencias en caché (entorno verificado: Linux x64):
+Use Node.js 22.13+ (22.x) and npm 10 on Linux x64 with glibc.
+Add `--offline` to `npm ci` only if the packages are cached.
 
 ```sh
-npm ci --offline --ignore-scripts --no-audit --no-fund
-npm run build
+npm ci --ignore-scripts --no-audit --no-fund
+npm test
 npm run preview
 ```
 
-Abrí http://127.0.0.1:5178/. Vite sirve `dist/`, que contiene todo el sitio estático. Detené la vista previa con Ctrl+C antes de ejecutar pruebas o usar `npm run dev` en el mismo puerto. Si no hay caché, la instalación offline requiere preparar las dependencias primero.
+Open http://127.0.0.1:5178/. Stop the preview with Ctrl+C before running tests
+or starting `npm run dev` on the same port. To build without the browser tests,
+use `npm run build`.
 
-### Verificar
+## Verify the landing page
 
-`npm test` comprueba tipos, genera `dist/` y prueba esa compilación con Chromium local. Si el ejecutable no se llama `chromium`, usá `CHROME_BIN=/ruta/al/chrome-headless-shell npm test`.
+`npm test` checks types, builds `dist/`, verifies the Spanish render and tests
+the production page in Chromium. Set `CHROME_BIN` if the executable is not
+available as `chromium` on the PATH.
 
-- En 320, 768 y 1440 px, comprobar una, dos y cuatro columnas sin desborde horizontal.
-- Con Tab y Enter, elegir EN y seguir «View concepts» hasta el encabezado de propuestas. Volver a ES y comprobar el título.
-- Revisar los textos de las cuatro propuestas antes de aprobar cualquier publicación.
+- At 320, 768 and 1440 px, expect one, two and four columns without overflow.
+- Use Tab and Enter to select English and follow **View concepts** to the
+  projects heading. Switch back to Spanish and check the page title.
+- Review the copy and illustrations in `src/main.tsx` before publishing.
+  The responsive styles and color palette are in `src/style.css`.
+
+## Deploy from GitHub
+
+Connect `portfolio` to [Amplify Hosting](https://docs.aws.amazon.com/amplify/latest/userguide/setting-up-GitHub-access.html).
+Grant the GitHub App access only to the selected repository, choose `main`,
+use the repository root and an Amazon Linux 2023 image with Node.js 22.13+ (22.x).
+Keep automatic builds enabled and choose **Save and deploy** for the first build.
+
+After setup, each push to `main` runs `amplify.yml`: a clean install, the browser-free render test
+and a production build. Only `dist/` is published. Run the full Chromium suite locally before pushing.

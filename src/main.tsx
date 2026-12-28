@@ -5,8 +5,8 @@ import './style.css'
 const projects = [
   {
     name: 'Nexo',
-    es: ['Trabajo en equipo', 'Reunir tareas y decisiones en un tablero para ver qué sigue y qué está bloqueado.'],
-    en: ['Teamwork', 'Bring tasks and decisions together on a board to see what’s next and what’s blocked.'],
+    es: ['Plataforma configurable', 'Definir campos y validar registros en Rust. Verificar los resultados esperados de los módulos Lua.'],
+    en: ['Configurable platform', 'Define fields and validate records in Rust. Check the expected output of Lua modules.'],
     art: <><path d="M25 56 60 24 95 56 60 88Z M25 56H95" />
       {[[25,56],[60,24],[95,56],[60,88]].map(([x,y]) =>
         <circle key={y+x} cx={x} cy={y} r="9" fill="var(--ink)" />)}</>,
@@ -29,8 +29,8 @@ const projects = [
   },
   {
     name: 'Forma',
-    es: ['Diseño de interfaces', 'Explorar componentes de React y comparar sus estados de foco, error y carga.'],
-    en: ['Interface design', 'Explore React components and compare their focus, error and loading states.'],
+    es: ['Diseño de interfaces', 'Ajustar las propiedades de componentes de React y ver los cambios en el código JSX.'],
+    en: ['Interface design', 'Adjust React component properties and see the changes in the JSX code.'],
     art: <><circle cx="40" cy="36" r="16" /><rect x="61" y="20" width="32" height="32" rx="5" />
       <path d="M22 91 40 59 58 91Z" /><circle cx="77" cy="76" r="16" fill="currentColor" /></>,
   },
@@ -51,7 +51,7 @@ function Orbit() {
   </svg>
 }
 
-function App() {
+export function App() {
   const [lang, setLang] = useState<'es' | 'en'>('es')
   const es = lang === 'es'
   const brand = es ? 'Portafolio' : 'Portfolio'
@@ -75,7 +75,7 @@ function App() {
       <div className="hero">
         <div>
           <h1>{title}<br /><em>React</em><span>.</span></h1>
-          <p>{es ? 'Desarrollo full stack con foco en interfaces accesibles y fáciles de usar.'
+          <p>{es ? 'Desarrollo full stack con énfasis en interfaces accesibles y fáciles de usar.'
             : 'Full-stack development with a focus on accessible, easy-to-use interfaces.'}</p>
           <a href="#projects">{es ? 'Ver propuestas' : 'View concepts'} <span aria-hidden="true">↓</span></a>
         </div>
@@ -97,4 +97,4 @@ function App() {
   </>
 }
 
-createRoot(document.getElementById('root')!).render(<App />)
+if (!import.meta.env.SSR) createRoot(document.getElementById('root')!).render(<App />)

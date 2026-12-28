@@ -87,6 +87,8 @@ test('production landing page: responsive layout and bilingual keyboard navigati
     assert.equal(await evaluate('document.documentElement.lang'), 'en')
     assert.equal(await evaluate('document.activeElement.getAttribute("aria-pressed")'), 'true')
     assert.match(await evaluate('document.body.innerText'), /View concepts/)
+    assert.match(await evaluate('document.querySelector("article p").innerText'), /Rust.*Lua/)
+    assert.match(await evaluate('document.querySelector("article:last-child p").innerText'), /React.*JSX/)
     assert.ok(await evaluate(fits))
     await key('Tab', 9)
     await key('Enter', 13)
