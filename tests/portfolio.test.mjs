@@ -2,7 +2,8 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { spawn } from 'node:child_process'
 import { mkdtempSync, rmSync } from 'node:fs'
-import { resolve } from 'node:path'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
 import { once } from 'node:events'
 import { preview } from 'vite'
 
@@ -29,16 +30,23 @@ function connect(browser) {
 test('production landing page: responsive layout and bilingual keyboard navigation', { timeout: 15000 }, async t => {
   const server = await preview({ preview: { host: '127.0.0.1', port: 5178, strictPort: true } })
   t.after(() => server.close())
-  const profile = mkdtempSync(resolve('node_modules/chrome-'))
-  t.after(() => rmSync(profile, { recursive: true, force: true }))
-  const browser = spawn(process.env.CHROME_BIN || 'chromium', [
+  const profile = mkdtempSync(join(tmpdir(), 'chrome-'))
+  let browser, closed
+  t.after(async () => {
+    try {
+      if (browser?.pid && browser.exitCode === null && browser.signalCode === null) browser.kill()
+      await closed
+    } finally {
+      rmSync(profile, { recursive: true, force: true })
+    }
+  })
+  browser = spawn(process.env.CHROME_BIN || 'chromium', [
     '--headless', '--disable-background-networking', '--no-first-run', '--remote-debugging-pipe',
     `--user-data-dir=${profile}`, 'about:blank',
   ], { stdio: ['ignore', 'ignore', 'inherit', 'pipe', 'pipe'] })
+  // 'close' also fires after a failed launch, which need not emit 'exit'.
+  closed = new Promise(resolve => browser.once('close', resolve))
   await once(browser, 'spawn')
-  t.after(async () => {
-    if (browser.kill()) await once(browser, 'exit')
-  })
   const send = connect(browser)
   const { targetId } = await send('Target.createTarget', { url: 'about:blank' })
   const { sessionId } = await send('Target.attachToTarget', { targetId, flatten: true })
