@@ -1,0 +1,8 @@
+{
+  "name": "portfolio",
+  "deploy": {
+    "install": "npm ci --ignore-scripts --no-audit --no-fund",
+    "build": "node --test tests/render.test.mjs && npm run build",
+    "output_directory": "dist"
+  }
+}
