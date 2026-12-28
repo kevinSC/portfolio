@@ -1,0 +1,100 @@
+import { useEffect, useState } from 'react'
+import { createRoot } from 'react-dom/client'
+import './style.css'
+
+const projects = [
+  {
+    name: 'Nexo',
+    es: ['Trabajo en equipo', 'Reunir tareas y decisiones en un tablero para ver qué sigue y qué está bloqueado.'],
+    en: ['Teamwork', 'Bring tasks and decisions together on a board to see what’s next and what’s blocked.'],
+    art: <><path d="M25 56 60 24 95 56 60 88Z M25 56H95" />
+      {[[25,56],[60,24],[95,56],[60,88]].map(([x,y]) =>
+        <circle key={y+x} cx={x} cy={y} r="9" fill="var(--ink)" />)}</>,
+  },
+  {
+    name: 'SeatFlow',
+    es: ['Reservas', 'Elegir asientos en un mapa de la sala y revisar la selección antes de reservar.'],
+    en: ['Bookings', 'Pick seats on a venue map and review the selection before booking.'],
+    art: <>{Array.from({ length: 12 }, (_, i) =>
+      <rect key={i} x={16 + i%4 * 23} y={25 + Math.floor(i/4)*23}
+        width="16" height="16" rx="4" fill={i === 5 || i === 6 ? 'currentColor' : 'none'} />)}</>,
+  },
+  {
+    name: 'Physics Lab',
+    es: ['Simulación', 'Cambiar el ángulo y la velocidad de un lanzamiento para comparar trayectorias.'],
+    en: ['Simulation', 'Adjust the launch angle and speed to compare trajectories.'],
+    art: <><path d="M12 90H108 M15 90Q60 -42 105 90" />
+      <path d="M15 90Q55 12 95 90" strokeDasharray="4 5" />
+      <circle cx="75" cy="31" r="7" fill="currentColor" /></>,
+  },
+  {
+    name: 'Forma',
+    es: ['Diseño de interfaces', 'Explorar componentes de React y comparar sus estados de foco, error y carga.'],
+    en: ['Interface design', 'Explore React components and compare their focus, error and loading states.'],
+    art: <><circle cx="40" cy="36" r="16" /><rect x="61" y="20" width="32" height="32" rx="5" />
+      <path d="M22 91 40 59 58 91Z" /><circle cx="77" cy="76" r="16" fill="currentColor" /></>,
+  },
+]
+
+function Orbit() {
+  return <svg className="orbit" aria-hidden="true" viewBox="-200 -160 400 320" fill="none">
+    <g stroke="currentColor">
+      <circle r="142" strokeDasharray="2 6" />
+      <path d="M-198 0H198 M0 -158V158" opacity=".25" />
+      {[0, 60, 120].map(angle =>
+        <ellipse key={angle} rx="160" ry="59" transform={`rotate(${angle})`} strokeWidth="3" />)}
+    </g>
+    <circle r="27" fill="currentColor" />
+    <circle cx="160" r="10" fill="var(--gold)" />
+    <circle cx="-80" cy="-138.56" r="7" fill="var(--ink)" />
+    <circle cx="-80" cy="138.56" r="7" fill="var(--ink)" />
+  </svg>
+}
+
+function App() {
+  const [lang, setLang] = useState<'es' | 'en'>('es')
+  const es = lang === 'es'
+  const brand = es ? 'Portafolio' : 'Portfolio'
+  const title = es ? 'Frontend con' : 'Frontend with'
+
+  useEffect(() => {
+    document.documentElement.lang = lang
+    document.title = `${brand} · ${title} React`
+  }, [lang, brand, title])
+
+  return <>
+    <header>
+      <strong><span aria-hidden="true">&lt;/&gt;</span> {brand}</strong>
+      <div role="group" aria-label={es ? 'Idioma' : 'Language'}>
+        {(['es', 'en'] as const).map(code =>
+          <button key={code} lang={code} aria-label={code === 'es' ? 'Español' : 'English'}
+            aria-pressed={lang === code} onClick={() => setLang(code)}>{code.toUpperCase()}</button>)}
+      </div>
+    </header>
+    <main>
+      <div className="hero">
+        <div>
+          <h1>{title}<br /><em>React</em><span>.</span></h1>
+          <p>{es ? 'Desarrollo full stack con foco en interfaces accesibles y fáciles de usar.'
+            : 'Full-stack development with a focus on accessible, easy-to-use interfaces.'}</p>
+          <a href="#projects">{es ? 'Ver propuestas' : 'View concepts'} <span aria-hidden="true">↓</span></a>
+        </div>
+        <Orbit />
+      </div>
+      <section aria-labelledby="projects">
+        <h2 id="projects" tabIndex={-1}>{es ? 'Propuestas' : 'Concepts'}</h2>
+        <div className="grid">
+          {projects.map(({ name, art, ...copy }, i) =>
+            <article key={name}>
+              <svg viewBox="0 0 120 112" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2.5">{art}</svg>
+              <small>0{i+1} / {copy[lang][0]}</small>
+              <h3>{name}</h3>
+              <p>{copy[lang][1]}</p>
+            </article>)}
+        </div>
+      </section>
+    </main>
+  </>
+}
+
+createRoot(document.getElementById('root')!).render(<App />)

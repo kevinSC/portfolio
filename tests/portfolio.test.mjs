@@ -1,0 +1,89 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import { spawn } from 'node:child_process'
+import { mkdtempSync, rmSync } from 'node:fs'
+import { resolve } from 'node:path'
+import { once } from 'node:events'
+import { preview } from 'vite'
+
+// Chromium's debugging pipe uses NUL-delimited JSON and opens no debugging port.
+function connect(browser) {
+  let id = 0
+  let buffer = ''
+  const pending = new Map()
+  browser.stdio[4].setEncoding('utf8').on('data', chunk => {
+    const messages = (buffer + chunk).split('\0')
+    buffer = messages.pop()
+    for (const message of messages) {
+      const reply = JSON.parse(message)
+      pending.get(reply.id)?.(reply)
+      pending.delete(reply.id)
+    }
+  })
+  return (method, params = {}, sessionId) => new Promise((resolve, reject) => {
+    pending.set(++id, ({ result, error }) => error ? reject(Error(error.message)) : resolve(result))
+    browser.stdio[3].write(JSON.stringify({ id, method, params, sessionId }) + '\0')
+  })
+}
+
+test('production landing page: responsive layout and bilingual keyboard navigation', { timeout: 15000 }, async t => {
+  const server = await preview({ preview: { host: '127.0.0.1', port: 5178, strictPort: true } })
+  t.after(() => server.close())
+  const profile = mkdtempSync(resolve('node_modules/chrome-'))
+  t.after(() => rmSync(profile, { recursive: true, force: true }))
+  const browser = spawn(process.env.CHROME_BIN || 'chromium', [
+    '--headless', '--disable-background-networking', '--no-first-run', '--remote-debugging-pipe',
+    `--user-data-dir=${profile}`, 'about:blank',
+  ], { stdio: ['ignore', 'ignore', 'inherit', 'pipe', 'pipe'] })
+  await once(browser, 'spawn')
+  t.after(async () => {
+    if (browser.kill()) await once(browser, 'exit')
+  })
+  const send = connect(browser)
+  const { targetId } = await send('Target.createTarget', { url: 'about:blank' })
+  const { sessionId } = await send('Target.attachToTarget', { targetId, flatten: true })
+  const page = (method, params) => send(method, params, sessionId)
+  async function evaluate(expression) {
+    const { result, exceptionDetails } = await page('Runtime.evaluate', { expression, returnByValue: true })
+    assert.equal(exceptionDetails, undefined, result.description)
+    return result.value
+  }
+  async function key(key, windowsVirtualKeyCode) {
+    for (const type of ['keyDown', 'keyUp']) {
+      const text = type === 'keyDown' && key === 'Enter' ? '\r' : ''
+      await page('Input.dispatchKeyEvent', { type, key, windowsVirtualKeyCode, text })
+    }
+  }
+  for (const width of [320, 768, 1440]) {
+    await page('Emulation.setDeviceMetricsOverride', { width, height: 720, deviceScaleFactor: 1, mobile: width < 768 })
+    await page('Page.navigate', { url: `http://127.0.0.1:5178/?width=${width}` })
+    await page('Runtime.evaluate', { expression: `new Promise(resolve => {
+      function ready() {
+        if (location.search === '?width=${width}' && document.querySelector('article')) resolve(true)
+        else requestAnimationFrame(ready)
+      }
+      ready()
+    })`, awaitPromise: true })
+    assert.deepEqual(await evaluate('[...document.querySelectorAll("h3")].map(h => h.innerText)'),
+      ['Nexo', 'SeatFlow', 'Physics Lab', 'Forma'])
+    assert.equal(await evaluate('document.documentElement.lang'), 'es')
+    assert.match(await evaluate('document.body.innerText'), /Ver propuestas/)
+    const fits = 'document.documentElement.scrollWidth === document.documentElement.clientWidth'
+    assert.ok(await evaluate(fits))
+    assert.equal(await evaluate('getComputedStyle(document.querySelector(".grid")).gridTemplateColumns.split(" ").length'),
+      width === 320 ? 1 : width === 768 ? 2 : 4)
+    await key('Tab', 9)
+    await key('Tab', 9)
+    assert.equal(await evaluate('document.activeElement.lang'), 'en')
+    await key('Enter', 13)
+    assert.equal(await evaluate('document.documentElement.lang'), 'en')
+    assert.equal(await evaluate('document.activeElement.getAttribute("aria-pressed")'), 'true')
+    assert.match(await evaluate('document.body.innerText'), /View concepts/)
+    assert.ok(await evaluate(fits))
+    await key('Tab', 9)
+    await key('Enter', 13)
+    assert.equal(await evaluate('document.activeElement.id'), 'projects')
+    await evaluate('document.querySelector("button").click()')
+    assert.match(await evaluate('document.title'), /Portafolio/)
+  }
+})

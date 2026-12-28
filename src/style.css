@@ -1,0 +1,51 @@
+:root {
+  --ink: #093942;
+  --green: #087456;
+  --gold: #c28b21;
+  font: 100%/1.5 system-ui, sans-serif;
+  background: #faf9f3;
+  color: var(--ink);
+}
+body { width: min(90%, 74rem); margin: auto; }
+header, .hero { display: flex; align-items: center; justify-content: space-between; }
+header { padding: 1.2rem 0; border-bottom: 1px solid #bbc9c3; }
+strong { font-size: 1.25rem; letter-spacing: -.04em; }
+strong span { font-family: monospace; color: var(--green); }
+[role=group] { display: flex; border: 1px solid var(--ink); border-radius: 2rem; }
+button {
+  color: inherit;
+  font: bold .9rem system-ui;
+  background: transparent;
+  border: 0;
+  border-radius: 2rem;
+  width: 3.2rem;
+  min-height: 44px;
+  cursor: pointer;
+}
+button:hover { text-decoration: underline; }
+button[aria-pressed=true], a { background: var(--ink); color: white; }
+:focus-visible { outline: 3px solid #935500; outline-offset: 4px; }
+.hero { padding: clamp(3rem, 6vw, 5rem) 0; }
+h1, h2, h3, p { margin: 0; }
+h1 { font-size: clamp(2.45rem, 6.9vw, 5.8rem); line-height: 1; letter-spacing: -.065em; }
+em { color: var(--green); font-style: normal; }
+h1 span { color: var(--gold); }
+.hero p { margin: 1.4rem 0; max-width: 39ch; font-size: 1.2rem; }
+a { display: inline-flex; gap: 1rem; padding: .9rem 1.4rem; border-radius: 2rem; font-weight: 650; text-decoration: none; }
+a:hover { background: var(--green); }
+.orbit { width: 39%; color: var(--green); }
+section { padding-bottom: 4rem; }
+h2 { display: flex; align-items: center; gap: 1rem; font-size: 2rem; letter-spacing: -.045em; margin-bottom: 1rem; }
+h2::after { content: ''; height: 1px; background: #bbc9c3; flex: 1; }
+.grid { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); }
+article { padding: 1.5rem; border-radius: 1.2rem; color: white; background: var(--ink); }
+article svg { display: block; width: 7rem; margin: 0 auto 1.5rem; color: #81e3bc; }
+article:nth-child(even) svg, small { color: #ffd07a; }
+small { font: bold .82rem/1.5 monospace; }
+h3 { font-size: 1.65rem; margin: .3rem 0; letter-spacing: -.035em; }
+article p { color: #dfefed; }
+@media (max-width: 44rem) {
+  .orbit { display: none; }
+  h1 { font-size: clamp(2.3rem, 12vw, 4.8rem); }
+  .hero p { font-size: 1.08rem; }
+}
