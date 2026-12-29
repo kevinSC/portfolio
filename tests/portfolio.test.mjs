@@ -135,6 +135,7 @@ test('production landing page: responsive layout and bilingual keyboard navigati
     assert.match(await evaluate('document.title'), /Desarrollador y arquitecto de sistemas/)
     assert.equal(await evaluate('document.querySelectorAll(".capabilities > li").length'), 4)
     assert.equal(await evaluate('document.querySelectorAll(".electron").length'), 3)
+    assert.equal(await evaluate('getComputedStyle(document.querySelector(".orbit")).animationName'), 'atom-spin')
     assert.equal(await evaluate('[...document.querySelectorAll(".electron")].every(el => el.children.length === 1 && el.children[0].tagName === "animateMotion")'), true)
     if (width === 1440) {
       const electronPos = `(() => {
@@ -172,9 +173,11 @@ test('production landing page: responsive layout and bilingual keyboard navigati
       function check() {
         const electrons = [...document.querySelectorAll('.electron')]
         const tags = document.querySelector('.tags li')
+        const orbit = document.querySelector('.orbit')
         const still = electrons.length === 3 && electrons.every(el => el.children.length === 0)
+        const top = orbit && getComputedStyle(orbit).animationName === 'none'
         const visible = tags && getComputedStyle(tags).opacity === '1'
-        if (still && visible) resolve(true)
+        if (still && top && visible) resolve(true)
         else if (performance.now() - started > 1500) resolve(false)
         else setTimeout(check, 40)
       }
