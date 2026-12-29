@@ -106,6 +106,12 @@ test('production landing page: responsive layout and bilingual keyboard navigati
     assert.ok(await evaluate(fits))
     assert.equal(await evaluate('getComputedStyle(document.querySelector(".grid")).gridTemplateColumns.split(" ").length'),
       width === 320 ? 1 : width === 768 ? 2 : 4)
+    if (width === 1440) {
+      const cardTops = await evaluate(`['.stack', '.links'].map(selector =>
+        new Set([...document.querySelectorAll('article ' + selector)]
+          .map(el => Math.round(el.getBoundingClientRect().top))).size)`)
+      assert.deepEqual(cardTops, [1, 1])
+    }
     await key('Tab', 9)
     await key('Tab', 9)
     assert.equal(await evaluate('document.activeElement.lang'), 'en')
