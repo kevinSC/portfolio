@@ -140,6 +140,8 @@ test('production landing page: responsive layout and bilingual keyboard navigati
     assert.equal(await evaluate('document.querySelectorAll(".ring-front").length'), 3)
     assert.equal(await evaluate('document.querySelectorAll("radialGradient").length'), 0)
     assert.equal(await evaluate('document.querySelector(".nucleus").getAttribute("fill")'), 'currentColor')
+    assert.equal(await evaluate('getComputedStyle(document.querySelector(".orbit-dotted")).animationName'), 'orbit-dash')
+    assert.equal(await evaluate('getComputedStyle(document.querySelector(".orbit-axes")).animationName'), 'orbit-axes-turn')
     const electronFills = await evaluate('[...document.querySelectorAll(".electron")].map(el => el.getAttribute("fill"))')
     assert.equal(electronFills.filter(fill => fill === 'var(--gold)').length, 1)
     assert.ok(electronFills.every(fill => fill === 'var(--gold)' || fill === 'var(--ink)'))
@@ -198,7 +200,9 @@ test('production landing page: responsive layout and bilingual keyboard navigati
         const electrons = [...document.querySelectorAll('.electron')]
         const rings = [...document.querySelectorAll('.orbit-ring')]
         const tags = document.querySelector('.tags li')
-        const ready = electrons.length === 3 && rings.length === 6 && tags
+        const dotted = document.querySelector('.orbit-dotted')
+        const axes = document.querySelector('.orbit-axes')
+        const ready = electrons.length === 3 && rings.length === 6 && tags && dotted && axes
         if (!ready) {
           if (performance.now() - started > 1500) resolve(false)
           else setTimeout(check, 40)
@@ -206,12 +210,14 @@ test('production landing page: responsive layout and bilingual keyboard navigati
         }
         const visible = getComputedStyle(tags).opacity === '1'
         const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches
+        const guidesStill = getComputedStyle(dotted).animationName === 'none'
+          && getComputedStyle(axes).animationName === 'none'
         if (!first) {
           first = snapshot()
           setTimeout(check, 400)
           return
         }
-        resolve(visible && reduced && snapshot() === first)
+        resolve(visible && reduced && guidesStill && snapshot() === first)
       }
       check()
     })`,

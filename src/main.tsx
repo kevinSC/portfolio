@@ -249,8 +249,8 @@ function Orbit() {
 
   return <svg className="orbit" aria-hidden="true" viewBox="-200 -180 400 360" fill="none">
     <g stroke="currentColor">
-      <circle r="142" strokeDasharray="2 6" />
-      <path d="M-198 0H198 M0 -158V158" opacity=".25" />
+      <circle className="orbit-dotted" r="142" strokeDasharray="2 6" />
+      <path className="orbit-axes" d="M-198 0H198 M0 -158V158" opacity=".25" />
     </g>
     <g ref={atomRef}>
       {orbits.map(({ angle }, i) =>

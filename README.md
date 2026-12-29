@@ -36,8 +36,9 @@ available as `chromium` on the PATH.
   progressively; the hero atom spins in 3D like a top: its three orbits split
   into back and front halves so the nucleus sits centered between them, while
   flat-filled electrons travel along the orbits with depth-based size and
-  occlusion. With reduced motion enabled the capabilities are visible
-  immediately and the atom and electrons stay still.
+  occlusion. The dotted guide advances its dashes while the axes turn slowly.
+  With reduced motion enabled the capabilities are visible immediately and the
+  atom, its guides and electrons stay still.
 - Use Tab and Enter to select English, check that the hero, capabilities and
   education switch copy, and confirm the next Tab lands on the contact
   `mailto:` link. Switch back to Spanish and check the page title includes
