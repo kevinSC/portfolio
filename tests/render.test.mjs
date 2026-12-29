@@ -4,7 +4,7 @@ import { createElement } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { createServer } from 'vite'
 
-test('shows all four projects with demos and repository links in the default Spanish view', async t => {
+test('renders full-stack positioning, capabilities, experience and all four projects in the default Spanish view', async t => {
   const vite = await createServer({
     server: { middlewareMode: true, hmr: false, watch: null },
     optimizeDeps: { noDiscovery: true },
@@ -13,15 +13,34 @@ test('shows all four projects with demos and repository links in the default Spa
   const { App } = await vite.ssrLoadModule('/src/main.tsx')
   const html = renderToStaticMarkup(createElement(App))
   assert.match(html, /Kevin Steven Cufiño Robayo/)
-  assert.match(html, /Desarrollo full stack con énfasis en interfaces accesibles/)
-  assert.match(html, /Ver proyectos/)
+  assert.match(html, /<h1>Desarrollo<br\/><em>Full Stack<\/em><span>\.<\/span><\/h1>/)
+  assert.match(html, /6 años en TI, 4 en desarrollo full stack/)
+  assert.match(html, /interfaces con React y TypeScript, servicios con Rust y PostgreSQL, automatizaciones y despliegues en Linux/)
+  assert.doesNotMatch(html, /Ver proyectos|Frontend con React|Frontend with React/)
+  assert.doesNotMatch(html, /href="#projects"/)
+  assert.match(html, /<h2 id="capabilities"[^>]*>Capacidades<\/h2>/)
+  assert.match(html, /<h2 id="experience"[^>]*>Experiencia<\/h2>/)
   assert.match(html, /<h2 id="projects"[^>]*>Proyectos<\/h2>/)
-  assert.match(html, /Definir campos y validar registros en Rust[^<]*Lua/)
-  assert.match(html, /Ajustar las propiedades de componentes de React[^<]*JSX/)
+  assert.match(html, /Maquicardan · Freelance/)
+  assert.match(html, /Fenalco Antioquia/)
+  assert.match(html, /1\.200 empresas/)
+  assert.match(html, /preparar propuestas de boda a medida/)
+  assert.match(html, /Formación/)
+  assert.match(html, /Ingeniería Física — Universidad Nacional de Colombia/)
+  assert.match(html, /Análisis de Datos — MinTIC \/ IU Training, 159 h/)
+  assert.match(html, /Introduction to Linux \(LFS101x\)/)
+  assert.match(html, /Núcleo en Rust independiente del dominio: Lua propone datos y vistas, Rust los valida y PostgreSQL/)
+  assert.match(html, /Elegir un componente de React, ajustar sus propiedades y copiar el JSX correspondiente/)
+  assert.ok(html.includes('<p class="stack">Rust · Lua · PostgreSQL</p>'))
+  assert.equal((html.match(/<p class="stack">React · TypeScript · Vite<\/p>/g) || []).length, 3)
+  for (const keyword of ['React', 'TypeScript', 'Rust', 'PostgreSQL', 'Linux', 'Docker', 'Vitest', 'RAG']) {
+    assert.ok(html.includes(keyword), keyword)
+  }
   for (const name of ['Nexo', 'SeatFlow', 'Physics Lab', 'Forma']) {
     assert.ok(html.includes('<h3>' + name + '</h3>'), name)
   }
   for (const href of [
+    'mailto:cufinoks@gmail.com',
     'https://github.com/kevinSC',
     'https://www.linkedin.com/in/kevin-cufino',
     'https://github.com/kevinSC/portfolio',

@@ -1,10 +1,13 @@
 # Portfolio
 
-A bilingual developer portfolio built with React and TypeScript. The default
-interface uses neutral Spanish. Switch to English with the ES/EN controls.
-The four project cards describe Nexo, SeatFlow, Physics Lab and Forma and
-link to their live demos and GitHub repositories. The header and footer link to
-the author's GitHub profile, LinkedIn profile and this repository.
+A bilingual full-stack developer portfolio built with React and TypeScript.
+The default interface uses neutral Spanish. Switch to English with the ES/EN
+controls. The landing page presents a full-stack positioning, a capabilities
+grid (frontend, backend and data, infrastructure and automation, testing, data
+and AI), a concise experience and education timeline, and four project cards
+for Nexo, SeatFlow, Physics Lab and Forma with their stacks, live demos and
+GitHub repositories. The hero and footer offer a `mailto:` contact link next to
+the author's GitHub profile, LinkedIn profile and portfolio repository.
 
 ## Run locally
 
@@ -27,10 +30,14 @@ use `npm run build`.
 the production page in Chromium. Set `CHROME_BIN` if the executable is not
 available as `chromium` on the PATH.
 
-- At 320, 768 and 1440 px, expect one, two and four columns without overflow.
-- Use Tab and Enter to select English and follow **View projects** to the
-  projects heading. Switch back to Spanish and check the page title.
-- Review the copy and illustrations in `src/main.tsx` before publishing.
+- At 320, 768 and 1440 px, expect one, two and four project columns without
+  overflow, along with the responsive capabilities grid and experience list.
+- Use Tab and Enter to select English, check that the hero, capabilities and
+  experience switch copy, and confirm the next Tab lands on the contact
+  `mailto:` link. Switch back to Spanish and check the page title includes
+  `Portafolio · Desarrollo Full Stack`.
+- Review the bilingual copy, capabilities, experience, project stacks and
+  illustrations in `src/main.tsx` before publishing.
   The responsive styles and color palette are in `src/style.css`.
 
 ## Deploy from GitHub

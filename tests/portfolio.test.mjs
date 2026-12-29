@@ -72,10 +72,18 @@ test('production landing page: responsive layout and bilingual keyboard navigati
       }
       ready()
     })`, awaitPromise: true })
-    assert.deepEqual(await evaluate('[...document.querySelectorAll("h3")].map(h => h.innerText)'),
+    assert.deepEqual(await evaluate('[...document.querySelectorAll("article h3")].map(h => h.innerText)'),
       ['Nexo', 'SeatFlow', 'Physics Lab', 'Forma'])
     assert.equal(await evaluate('document.documentElement.lang'), 'es')
-    assert.match(await evaluate('document.body.innerText'), /Ver proyectos/)
+    const body = await evaluate('document.body.innerText')
+    assert.match(body, /6 años en TI, 4 en desarrollo full stack/)
+    assert.match(body, /Capacidades/)
+    assert.match(body, /Experiencia/)
+    assert.doesNotMatch(body, /Ver proyectos/)
+    assert.equal(await evaluate('document.querySelector(\'.actions a[href^="mailto:"]\')?.getAttribute("href")'),
+      'mailto:cufinoks@gmail.com')
+    assert.equal(await evaluate('document.querySelector(\'a[href="#projects"]\') === null'), true)
+    assert.equal(await evaluate('document.querySelector("h2").innerText'), 'Capacidades')
     assert.deepEqual(await evaluate(`[...document.querySelectorAll("article .links a")].map(a => a.getAttribute("href"))`), [
       'https://github.com/kevinSC/nexo',
       'https://seatflow.amplify.app',
@@ -85,8 +93,15 @@ test('production landing page: responsive layout and bilingual keyboard navigati
       'https://forma.amplify.app',
       'https://github.com/kevinSC/forma',
     ])
+    assert.deepEqual(await evaluate('[...document.querySelectorAll("article .stack")].map(p => p.innerText)'), [
+      'Rust · Lua · PostgreSQL',
+      'React · TypeScript · Vite',
+      'React · TypeScript · Vite',
+      'React · TypeScript · Vite',
+    ])
     assert.ok(await evaluate(`[...document.querySelectorAll('a[target="_blank"]')].every(a => a.rel === 'noreferrer')`))
     assert.equal(await evaluate('document.querySelector("footer a[href=\\"https://github.com/kevinSC/portfolio\\"]") !== null'), true)
+    assert.equal(await evaluate('document.querySelector("footer a[href=\\"mailto:cufinoks@gmail.com\\"]") !== null'), true)
     const fits = 'document.documentElement.scrollWidth === document.documentElement.clientWidth'
     assert.ok(await evaluate(fits))
     assert.equal(await evaluate('getComputedStyle(document.querySelector(".grid")).gridTemplateColumns.split(" ").length'),
@@ -97,15 +112,21 @@ test('production landing page: responsive layout and bilingual keyboard navigati
     await key('Enter', 13)
     assert.equal(await evaluate('document.documentElement.lang'), 'en')
     assert.equal(await evaluate('document.activeElement.getAttribute("aria-pressed")'), 'true')
-    assert.match(await evaluate('document.body.innerText'), /View projects/)
-    assert.equal(await evaluate('document.querySelector("h2").innerText'), 'Projects')
+    const englishBody = await evaluate('document.body.innerText')
+    assert.match(englishBody, /6 years in IT, 4 in full-stack development/)
+    assert.match(englishBody, /Capabilities/)
+    assert.match(englishBody, /Experience/)
+    assert.doesNotMatch(englishBody, /View projects/)
+    assert.equal(await evaluate('document.querySelector("h2").innerText'), 'Capabilities')
     assert.match(await evaluate('document.querySelector("article p").innerText'), /Rust.*Lua/)
     assert.match(await evaluate('document.querySelector("article:last-child p").innerText'), /React.*JSX/)
     assert.ok(await evaluate(fits))
     await key('Tab', 9)
-    await key('Enter', 13)
-    assert.equal(await evaluate('document.activeElement.id'), 'projects')
+    assert.equal(await evaluate('document.activeElement.getAttribute("href")'), 'mailto:cufinoks@gmail.com')
     await evaluate('document.querySelector("button").click()')
+    assert.equal(await evaluate('document.documentElement.lang'), 'es')
+    assert.equal(await evaluate('document.querySelector("h2").innerText'), 'Capacidades')
     assert.match(await evaluate('document.title'), /Portafolio/)
+    assert.match(await evaluate('document.title'), /Desarrollo Full Stack/)
   }
 })
