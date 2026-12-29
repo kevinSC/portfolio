@@ -103,22 +103,43 @@ const education = [
   },
 ]
 
+function usePrefersReducedMotion() {
+  const [reduced, setReduced] = useState(false)
+  useEffect(() => {
+    const query = matchMedia('(prefers-reduced-motion: reduce)')
+    const update = () => setReduced(query.matches)
+    update()
+    query.addEventListener('change', update)
+    return () => query.removeEventListener('change', update)
+  }, [])
+  return reduced
+}
+
+const orbits = [
+  { angle: 0, radius: 10, color: 'var(--gold)', duration: '8s', begin: '0s', reverse: false },
+  { angle: 60, radius: 7, color: 'var(--ink)', duration: '10s', begin: '-3.5s', reverse: true },
+  { angle: 120, radius: 7, color: 'var(--ink)', duration: '12s', begin: '-7s', reverse: false },
+]
+
 function Orbit() {
-  return <svg className="orbit" aria-hidden="true" viewBox="-200 -160 400 320" fill="none">
+  const reduced = usePrefersReducedMotion()
+  return <svg className="orbit" aria-hidden="true" viewBox="-200 -180 400 360" fill="none">
     <g stroke="currentColor">
       <circle r="142" strokeDasharray="2 6" />
       <path d="M-198 0H198 M0 -158V158" opacity=".25" />
     </g>
-    <g className="orbit-spinner">
-      <g stroke="currentColor">
-        {[0, 60, 120].map(angle =>
-          <ellipse key={angle} rx="160" ry="59" transform={`rotate(${angle})`} strokeWidth="3" />)}
-      </g>
-      <circle r="27" fill="currentColor" />
-      <circle cx="160" r="10" fill="var(--gold)" />
-      <circle cx="-80" cy="-138.56" r="7" fill="var(--ink)" />
-      <circle cx="-80" cy="138.56" r="7" fill="var(--ink)" />
-    </g>
+    <circle r="27" fill="currentColor" />
+    {orbits.map(({ angle, radius, color, duration, begin, reverse }) =>
+      <g key={angle} transform={`rotate(${angle})`}>
+        <ellipse rx="160" ry="59" stroke="currentColor" strokeWidth="3" />
+        <circle className="electron" r={radius} cx={reduced ? 160 : 0} cy="0" fill={color} stroke="none">
+          {!reduced &&
+            <animateMotion dur={duration} begin={begin} repeatCount="indefinite"
+              path={reverse
+                ? 'M 160 0 A 160 59 0 1 0 -160 0 A 160 59 0 1 0 160 0'
+                : 'M 160 0 A 160 59 0 1 1 -160 0 A 160 59 0 1 1 160 0'} />}
+        </circle>
+      </g>)}
   </svg>
 }
 

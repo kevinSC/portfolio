@@ -134,7 +134,18 @@ test('production landing page: responsive layout and bilingual keyboard navigati
     assert.match(await evaluate('document.title'), /Portafolio/)
     assert.match(await evaluate('document.title'), /Desarrollador y arquitecto de sistemas/)
     assert.equal(await evaluate('document.querySelectorAll(".capabilities > li").length'), 4)
-    assert.equal(await evaluate('getComputedStyle(document.querySelector(".orbit-spinner")).animationName'), 'orbit-spin')
+    assert.equal(await evaluate('document.querySelectorAll(".electron").length'), 3)
+    assert.equal(await evaluate('[...document.querySelectorAll(".electron")].every(el => el.children.length === 1 && el.children[0].tagName === "animateMotion")'), true)
+    if (width === 1440) {
+      const electronPos = `(() => {
+        const r = document.querySelector('.electron').getBoundingClientRect()
+        return [Math.round(r.x), Math.round(r.y)]
+      })()`
+      const startPos = await evaluate(electronPos)
+      await page('Runtime.evaluate', { expression: 'new Promise(resolve => setTimeout(resolve, 350))', awaitPromise: true })
+      const endPos = await evaluate(electronPos)
+      assert.notDeepEqual(endPos, startPos)
+    }
     await evaluate('document.querySelector(".capabilities").scrollIntoView()')
     const revealResult = await page('Runtime.evaluate', {
       expression: `new Promise(resolve => {
@@ -153,4 +164,24 @@ test('production landing page: responsive layout and bilingual keyboard navigati
     })
     assert.equal(revealResult.result.value, true)
   }
+  await page('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: 'reduce' }] })
+  await page('Page.navigate', { url: 'http://127.0.0.1:5178/?reduced=1' })
+  const reducedResult = await page('Runtime.evaluate', {
+    expression: `new Promise(resolve => {
+      const started = performance.now()
+      function check() {
+        const electrons = [...document.querySelectorAll('.electron')]
+        const tags = document.querySelector('.tags li')
+        const still = electrons.length === 3 && electrons.every(el => el.children.length === 0)
+        const visible = tags && getComputedStyle(tags).opacity === '1'
+        if (still && visible) resolve(true)
+        else if (performance.now() - started > 1500) resolve(false)
+        else setTimeout(check, 40)
+      }
+      check()
+    })`,
+    awaitPromise: true,
+    returnByValue: true,
+  })
+  assert.equal(reducedResult.result.value, true)
 })
