@@ -13,7 +13,7 @@ test('renders full-stack positioning, capabilities, experience and all four proj
   const { App } = await vite.ssrLoadModule('/src/main.tsx')
   const html = renderToStaticMarkup(createElement(App))
   assert.match(html, /Kevin Steven Cufiño Robayo/)
-  assert.match(html, /<h1>Desarrollo<br\/><em>Full Stack<\/em><span>\.<\/span><\/h1>/)
+  assert.match(html, /<h1>Desarrollador y <em>arquitecto de sistemas<\/em><span>\.<\/span><\/h1>/)
   assert.match(html, /6 años en TI, 4 en desarrollo full stack/)
   assert.match(html, /interfaces con React y TypeScript, servicios con Rust y PostgreSQL, automatizaciones y despliegues en Linux/)
   assert.doesNotMatch(html, /Ver proyectos|Frontend con React|Frontend with React/)

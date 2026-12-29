@@ -167,7 +167,7 @@ export function App() {
   const [lang, setLang] = useState<'es' | 'en'>('es')
   const es = lang === 'es'
   const brand = es ? 'Portafolio' : 'Portfolio'
-  const title = es ? 'Desarrollo Full Stack' : 'Full Stack Developer'
+  const title = es ? 'Desarrollador y arquitecto de sistemas' : 'Developer and systems architect'
   const groups = es ? capabilities : capabilitiesEn
 
   useEffect(() => {
@@ -189,7 +189,7 @@ export function App() {
         <div>
           <p className="byline">Kevin Steven Cufiño Robayo</p>
           <h1>
-            {es ? <>Desarrollo<br /><em>Full Stack</em></> : <>Full-stack<br /><em>developer</em></>}
+            {es ? <>Desarrollador y <em>arquitecto de sistemas</em></> : <>Developer and <em>systems architect</em></>}
             <span>.</span>
           </h1>
           <p>{es

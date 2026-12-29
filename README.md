@@ -2,7 +2,8 @@
 
 A bilingual full-stack developer portfolio built with React and TypeScript.
 The default interface uses neutral Spanish. Switch to English with the ES/EN
-controls. The landing page presents a full-stack positioning, a capabilities
+controls. The landing page presents a developer and systems architect
+positioning, a capabilities
 grid (frontend, backend and data, infrastructure and automation, testing, data
 and AI), a concise experience and education timeline, and four project cards
 for Nexo, SeatFlow, Physics Lab and Forma with their stacks, live demos and
@@ -35,7 +36,7 @@ available as `chromium` on the PATH.
 - Use Tab and Enter to select English, check that the hero, capabilities and
   experience switch copy, and confirm the next Tab lands on the contact
   `mailto:` link. Switch back to Spanish and check the page title includes
-  `Portafolio · Desarrollo Full Stack`.
+  `Portafolio · Desarrollador y arquitecto de sistemas`.
 - Review the bilingual copy, capabilities, experience, project stacks and
   illustrations in `src/main.tsx` before publishing.
   The responsive styles and color palette are in `src/style.css`.

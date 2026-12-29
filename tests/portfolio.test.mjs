@@ -127,6 +127,6 @@ test('production landing page: responsive layout and bilingual keyboard navigati
     assert.equal(await evaluate('document.documentElement.lang'), 'es')
     assert.equal(await evaluate('document.querySelector("h2").innerText'), 'Capacidades')
     assert.match(await evaluate('document.title'), /Portafolio/)
-    assert.match(await evaluate('document.title'), /Desarrollo Full Stack/)
+    assert.match(await evaluate('document.title'), /Desarrollador y arquitecto de sistemas/)
   }
 })
