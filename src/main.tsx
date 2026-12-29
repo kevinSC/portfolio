@@ -115,31 +115,131 @@ function usePrefersReducedMotion() {
   return reduced
 }
 
+const DEG = Math.PI / 180
+const ORBIT_RADIUS = 160
+const ORBIT_TILT = 68 * DEG
+const PERSPECTIVE = 900
+const SPIN_SECONDS = 18
+const WORLD_TILT = -8 * DEG
+
 const orbits = [
-  { angle: 0, radius: 10, color: 'var(--gold)', duration: '8s', begin: '0s', reverse: false },
-  { angle: 60, radius: 7, color: 'var(--ink)', duration: '10s', begin: '-3.5s', reverse: true },
-  { angle: 120, radius: 7, color: 'var(--ink)', duration: '12s', begin: '-7s', reverse: false },
+  { angle: 0, radius: 10, tone: 'gold', period: 8, offset: 0, direction: 1 },
+  { angle: 60, radius: 7, tone: 'ink', period: 10, offset: 3.5, direction: -1 },
+  { angle: 120, radius: 7, tone: 'ink', period: 12, offset: 7, direction: 1 },
 ]
+
+type Point = [number, number, number]
+
+function rotate(p: Point, axis: 'x' | 'y' | 'z', angle: number): Point {
+  const [x, y, z] = p
+  const c = Math.cos(angle), s = Math.sin(angle)
+  if (axis === 'x') return [x, y * c - z * s, y * s + z * c]
+  if (axis === 'y') return [x * c + z * s, y, -x * s + z * c]
+  return [x * c - y * s, x * s + y * c, z]
+}
+
+function orbitPoint(angle: number, u: number, spin: number): Point {
+  let p: Point = [ORBIT_RADIUS * Math.cos(u), ORBIT_RADIUS * Math.sin(u), 0]
+  p = rotate(p, 'x', ORBIT_TILT)
+  p = rotate(p, 'z', angle * DEG)
+  p = rotate(p, 'y', spin)
+  return rotate(p, 'x', WORLD_TILT)
+}
+
+function project(p: Point) {
+  const scale = PERSPECTIVE / (PERSPECTIVE - p[2])
+  return { x: p[0] * scale, y: p[1] * scale, z: p[2], scale }
+}
+
+function atomFrame(timeSeconds: number) {
+  const spin = (timeSeconds / SPIN_SECONDS) * Math.PI * 2
+  const rings = orbits.map(({ angle }) => {
+    const points: string[] = []
+    for (let i = 0; i <= 72; i++) {
+      const p = project(orbitPoint(angle, (i / 72) * Math.PI * 2, spin))
+      points.push(`${i === 0 ? 'M' : 'L'} ${p.x.toFixed(1)} ${p.y.toFixed(1)}`)
+    }
+    return points.join(' ') + ' Z'
+  })
+  const electrons = orbits.map(({ angle, radius, period, offset, direction }) => {
+    const u = direction * Math.PI * 2 * ((timeSeconds + offset) / period)
+    const p = project(orbitPoint(angle, u, spin))
+    return { x: p.x, y: p.y, r: radius * p.scale, z: p.z }
+  })
+  return { rings, electrons }
+}
+
+const initialFrame = atomFrame(0)
 
 function Orbit() {
   const reduced = usePrefersReducedMotion()
+  const atomRef = useRef<SVGGElement>(null)
+  const nucleusRef = useRef<SVGCircleElement>(null)
+  const ringRefs = useRef<(SVGPathElement | null)[]>([])
+  const electronRefs = useRef<(SVGCircleElement | null)[]>([])
+
+  useEffect(() => {
+    const paint = (elapsed: number) => {
+      const frame = atomFrame(elapsed)
+      frame.rings.forEach((d, i) => ringRefs.current[i]?.setAttribute('d', d))
+      frame.electrons.forEach((electron, i) => {
+        const node = electronRefs.current[i]
+        if (!node) return
+        node.setAttribute('cx', electron.x.toFixed(2))
+        node.setAttribute('cy', electron.y.toFixed(2))
+        node.setAttribute('r', electron.r.toFixed(2))
+        if (atomRef.current && nucleusRef.current) {
+          if (electron.z < 0) atomRef.current.insertBefore(node, nucleusRef.current)
+          else atomRef.current.appendChild(node)
+        }
+      })
+    }
+    if (reduced) {
+      paint(0)
+      return
+    }
+    const started = performance.now()
+    let raf = 0
+    const tick = (now: number) => {
+      paint((now - started) / 1000)
+      raf = requestAnimationFrame(tick)
+    }
+    raf = requestAnimationFrame(tick)
+    return () => cancelAnimationFrame(raf)
+  }, [reduced])
+
   return <svg className="orbit" aria-hidden="true" viewBox="-200 -180 400 360" fill="none">
+    <defs>
+      <radialGradient id="sphere-gold" cx="35%" cy="30%" r="70%">
+        <stop offset="0%" stopColor="#fff3c4" />
+        <stop offset="45%" stopColor="#d2982b" />
+        <stop offset="100%" stopColor="#7c530d" />
+      </radialGradient>
+      <radialGradient id="sphere-ink" cx="35%" cy="30%" r="70%">
+        <stop offset="0%" stopColor="#6e8f98" />
+        <stop offset="45%" stopColor="#164f5a" />
+        <stop offset="100%" stopColor="#062a31" />
+      </radialGradient>
+      <radialGradient id="sphere-green" cx="35%" cy="30%" r="70%">
+        <stop offset="0%" stopColor="#69c3a8" />
+        <stop offset="50%" stopColor="#0a7d5d" />
+        <stop offset="100%" stopColor="#054433" />
+      </radialGradient>
+    </defs>
     <g stroke="currentColor">
       <circle r="142" strokeDasharray="2 6" />
       <path d="M-198 0H198 M0 -158V158" opacity=".25" />
     </g>
-    <circle r="27" fill="currentColor" />
-    {orbits.map(({ angle, radius, color, duration, begin, reverse }) =>
-      <g key={angle} transform={`rotate(${angle})`}>
-        <ellipse rx="160" ry="59" stroke="currentColor" strokeWidth="3" />
-        <circle className="electron" r={radius} cx={reduced ? 160 : 0} cy="0" fill={color} stroke="none">
-          {!reduced &&
-            <animateMotion dur={duration} begin={begin} repeatCount="indefinite"
-              path={reverse
-                ? 'M 160 0 A 160 59 0 1 0 -160 0 A 160 59 0 1 0 160 0'
-                : 'M 160 0 A 160 59 0 1 1 -160 0 A 160 59 0 1 1 160 0'} />}
-        </circle>
-      </g>)}
+    <g ref={atomRef}>
+      {orbits.map(({ angle }, i) =>
+        <path key={`ring-${angle}`} className="orbit-ring" ref={el => { ringRefs.current[i] = el }}
+          d={initialFrame.rings[i]} stroke="currentColor" strokeWidth="3" strokeLinejoin="round" />)}
+      <circle className="nucleus" ref={nucleusRef} r="27" fill="url(#sphere-green)" />
+      {orbits.map(({ angle, tone }, i) =>
+        <circle key={`electron-${angle}`} className="electron" ref={el => { electronRefs.current[i] = el }}
+          cx={initialFrame.electrons[i].x.toFixed(2)} cy={initialFrame.electrons[i].y.toFixed(2)}
+          r={initialFrame.electrons[i].r.toFixed(2)} fill={`url(#sphere-${tone})`} stroke="none" />)}
+    </g>
   </svg>
 }
 

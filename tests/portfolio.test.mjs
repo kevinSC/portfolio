@@ -135,17 +135,21 @@ test('production landing page: responsive layout and bilingual keyboard navigati
     assert.match(await evaluate('document.title'), /Desarrollador y arquitecto de sistemas/)
     assert.equal(await evaluate('document.querySelectorAll(".capabilities > li").length'), 4)
     assert.equal(await evaluate('document.querySelectorAll(".electron").length'), 3)
-    assert.equal(await evaluate('getComputedStyle(document.querySelector(".orbit")).animationName'), 'atom-spin')
-    assert.equal(await evaluate('[...document.querySelectorAll(".electron")].every(el => el.children.length === 1 && el.children[0].tagName === "animateMotion")'), true)
+    assert.equal(await evaluate('document.querySelectorAll(".orbit-ring").length'), 3)
+    assert.match(await evaluate('document.querySelector(".nucleus").getAttribute("fill")'), /^url\(#sphere-/)
+    assert.ok(await evaluate('[...document.querySelectorAll(".electron")].every(el => /^url\\(#sphere-/.test(el.getAttribute("fill")))'))
     if (width === 1440) {
-      const electronPos = `(() => {
-        const r = document.querySelector('.electron').getBoundingClientRect()
-        return [Math.round(r.x), Math.round(r.y)]
-      })()`
-      const startPos = await evaluate(electronPos)
-      await page('Runtime.evaluate', { expression: 'new Promise(resolve => setTimeout(resolve, 350))', awaitPromise: true })
-      const endPos = await evaluate(electronPos)
-      assert.notDeepEqual(endPos, startPos)
+      const snapshot = `(() => ({
+        positions: [...document.querySelectorAll('.electron')].map(el => [el.getAttribute('cx'), el.getAttribute('cy')]),
+        radii: [...document.querySelectorAll('.electron')].map(el => el.getAttribute('r')),
+        rings: [...document.querySelectorAll('.orbit-ring')].map(el => el.getAttribute('d')),
+      }))()`
+      const start = await evaluate(snapshot)
+      await page('Runtime.evaluate', { expression: 'new Promise(resolve => setTimeout(resolve, 500))', awaitPromise: true })
+      const end = await evaluate(snapshot)
+      assert.notDeepEqual(end.positions, start.positions)
+      assert.notDeepEqual(end.radii, start.radii)
+      assert.notDeepEqual(end.rings, start.rings)
     }
     await evaluate('document.querySelector(".capabilities").scrollIntoView()')
     const revealResult = await page('Runtime.evaluate', {
@@ -170,16 +174,31 @@ test('production landing page: responsive layout and bilingual keyboard navigati
   const reducedResult = await page('Runtime.evaluate', {
     expression: `new Promise(resolve => {
       const started = performance.now()
+      let first = null
+      function snapshot() {
+        return JSON.stringify({
+          positions: [...document.querySelectorAll('.electron')].map(el => [el.getAttribute('cx'), el.getAttribute('cy')]),
+          rings: [...document.querySelectorAll('.orbit-ring')].map(el => el.getAttribute('d')),
+        })
+      }
       function check() {
         const electrons = [...document.querySelectorAll('.electron')]
+        const rings = [...document.querySelectorAll('.orbit-ring')]
         const tags = document.querySelector('.tags li')
-        const orbit = document.querySelector('.orbit')
-        const still = electrons.length === 3 && electrons.every(el => el.children.length === 0)
-        const top = orbit && getComputedStyle(orbit).animationName === 'none'
-        const visible = tags && getComputedStyle(tags).opacity === '1'
-        if (still && top && visible) resolve(true)
-        else if (performance.now() - started > 1500) resolve(false)
-        else setTimeout(check, 40)
+        const ready = electrons.length === 3 && rings.length === 3 && tags
+        if (!ready) {
+          if (performance.now() - started > 1500) resolve(false)
+          else setTimeout(check, 40)
+          return
+        }
+        const visible = getComputedStyle(tags).opacity === '1'
+        const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches
+        if (!first) {
+          first = snapshot()
+          setTimeout(check, 400)
+          return
+        }
+        resolve(visible && reduced && snapshot() === first)
       }
       check()
     })`,
