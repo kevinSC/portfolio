@@ -33,11 +33,11 @@ available as `chromium` on the PATH.
 - At 320, 768 and 1440 px, expect one, two and four project columns without
   overflow, along with the responsive capabilities list and education list.
   Scroll to the capabilities section and confirm the rows and tags reveal
-  progressively; the hero atom spins in 3D like a top: its three orbits are
-  projected in perspective as they rotate, and the electrons travel along them
-  with depth-based size and occlusion behind the nucleus so the atom reads as a
-  volume. With reduced motion enabled the capabilities are visible immediately
-  and the atom and electrons stay still.
+  progressively; the hero atom spins in 3D like a top: its three orbits split
+  into back and front halves so the nucleus sits centered between them, while
+  flat-filled electrons travel along the orbits with depth-based size and
+  occlusion. With reduced motion enabled the capabilities are visible
+  immediately and the atom and electrons stay still.
 - Use Tab and Enter to select English, check that the hero, capabilities and
   education switch copy, and confirm the next Tab lands on the contact
   `mailto:` link. Switch back to Spanish and check the page title includes

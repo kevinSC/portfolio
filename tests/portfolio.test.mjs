@@ -135,9 +135,22 @@ test('production landing page: responsive layout and bilingual keyboard navigati
     assert.match(await evaluate('document.title'), /Desarrollador y arquitecto de sistemas/)
     assert.equal(await evaluate('document.querySelectorAll(".capabilities > li").length'), 4)
     assert.equal(await evaluate('document.querySelectorAll(".electron").length'), 3)
-    assert.equal(await evaluate('document.querySelectorAll(".orbit-ring").length'), 3)
-    assert.match(await evaluate('document.querySelector(".nucleus").getAttribute("fill")'), /^url\(#sphere-/)
-    assert.ok(await evaluate('[...document.querySelectorAll(".electron")].every(el => /^url\\(#sphere-/.test(el.getAttribute("fill")))'))
+    assert.equal(await evaluate('document.querySelectorAll(".orbit-ring").length'), 6)
+    assert.equal(await evaluate('document.querySelectorAll(".ring-back").length'), 3)
+    assert.equal(await evaluate('document.querySelectorAll(".ring-front").length'), 3)
+    assert.equal(await evaluate('document.querySelectorAll("radialGradient").length'), 0)
+    assert.equal(await evaluate('document.querySelector(".nucleus").getAttribute("fill")'), 'currentColor')
+    const electronFills = await evaluate('[...document.querySelectorAll(".electron")].map(el => el.getAttribute("fill"))')
+    assert.equal(electronFills.filter(fill => fill === 'var(--gold)').length, 1)
+    assert.ok(electronFills.every(fill => fill === 'var(--gold)' || fill === 'var(--ink)'))
+    assert.equal(await evaluate(`(() => {
+      const atom = document.querySelector('.nucleus').parentElement
+      const children = [...atom.children]
+      const nucleus = children.indexOf(atom.querySelector('.nucleus'))
+      const backs = [...atom.querySelectorAll('.ring-back')].map(el => children.indexOf(el))
+      const fronts = [...atom.querySelectorAll('.ring-front')].map(el => children.indexOf(el))
+      return backs.every(i => i < nucleus) && fronts.every(i => i > nucleus)
+    })()`), true)
     if (width === 1440) {
       const snapshot = `(() => ({
         positions: [...document.querySelectorAll('.electron')].map(el => [el.getAttribute('cx'), el.getAttribute('cy')]),
@@ -185,7 +198,7 @@ test('production landing page: responsive layout and bilingual keyboard navigati
         const electrons = [...document.querySelectorAll('.electron')]
         const rings = [...document.querySelectorAll('.orbit-ring')]
         const tags = document.querySelector('.tags li')
-        const ready = electrons.length === 3 && rings.length === 3 && tags
+        const ready = electrons.length === 3 && rings.length === 6 && tags
         if (!ready) {
           if (performance.now() - started > 1500) resolve(false)
           else setTimeout(check, 40)

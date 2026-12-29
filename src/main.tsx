@@ -123,12 +123,13 @@ const SPIN_SECONDS = 18
 const WORLD_TILT = -8 * DEG
 
 const orbits = [
-  { angle: 0, radius: 10, tone: 'gold', period: 8, offset: 0, direction: 1 },
-  { angle: 60, radius: 7, tone: 'ink', period: 10, offset: 3.5, direction: -1 },
-  { angle: 120, radius: 7, tone: 'ink', period: 12, offset: 7, direction: 1 },
+  { angle: 0, radius: 10, fill: 'var(--gold)', period: 8, offset: 0, direction: 1 },
+  { angle: 60, radius: 7, fill: 'var(--ink)', period: 10, offset: 3.5, direction: -1 },
+  { angle: 120, radius: 7, fill: 'var(--ink)', period: 12, offset: 7, direction: 1 },
 ]
 
 type Point = [number, number, number]
+type ScreenPoint = { x: number; y: number; z: number }
 
 function rotate(p: Point, axis: 'x' | 'y' | 'z', angle: number): Point {
   const [x, y, z] = p
@@ -151,16 +152,50 @@ function project(p: Point) {
   return { x: p[0] * scale, y: p[1] * scale, z: p[2], scale }
 }
 
+function segmentsToPath(segments: { from: ScreenPoint; to: ScreenPoint }[]): string {
+  let d = ''
+  let previous: ScreenPoint | null = null
+  for (const { from, to } of segments) {
+    if (!previous || previous.x !== from.x || previous.y !== from.y) {
+      d += ` M ${from.x.toFixed(1)} ${from.y.toFixed(1)}`
+    }
+    d += ` L ${to.x.toFixed(1)} ${to.y.toFixed(1)}`
+    previous = to
+  }
+  return d.trim()
+}
+
+function ringHalves(angle: number, spin: number) {
+  const samples = 72
+  const points = Array.from({ length: samples }, (_, i) =>
+    project(orbitPoint(angle, (i / samples) * Math.PI * 2, spin)))
+  const back: { from: ScreenPoint; to: ScreenPoint }[] = []
+  const front: { from: ScreenPoint; to: ScreenPoint }[] = []
+  for (let i = 0; i < samples; i++) {
+    const a = points[i]
+    const b = points[(i + 1) % samples]
+    const aBack = a.z < 0
+    const bBack = b.z < 0
+    if (aBack === bBack) {
+      (aBack ? back : front).push({ from: a, to: b })
+    } else {
+      const t = a.z / (a.z - b.z)
+      const crossing = { x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t, z: 0 }
+      if (aBack) {
+        back.push({ from: a, to: crossing })
+        front.push({ from: crossing, to: b })
+      } else {
+        front.push({ from: a, to: crossing })
+        back.push({ from: crossing, to: b })
+      }
+    }
+  }
+  return { back: segmentsToPath(back), front: segmentsToPath(front) }
+}
+
 function atomFrame(timeSeconds: number) {
   const spin = (timeSeconds / SPIN_SECONDS) * Math.PI * 2
-  const rings = orbits.map(({ angle }) => {
-    const points: string[] = []
-    for (let i = 0; i <= 72; i++) {
-      const p = project(orbitPoint(angle, (i / 72) * Math.PI * 2, spin))
-      points.push(`${i === 0 ? 'M' : 'L'} ${p.x.toFixed(1)} ${p.y.toFixed(1)}`)
-    }
-    return points.join(' ') + ' Z'
-  })
+  const rings = orbits.map(({ angle }) => ringHalves(angle, spin))
   const electrons = orbits.map(({ angle, radius, period, offset, direction }) => {
     const u = direction * Math.PI * 2 * ((timeSeconds + offset) / period)
     const p = project(orbitPoint(angle, u, spin))
@@ -175,13 +210,17 @@ function Orbit() {
   const reduced = usePrefersReducedMotion()
   const atomRef = useRef<SVGGElement>(null)
   const nucleusRef = useRef<SVGCircleElement>(null)
-  const ringRefs = useRef<(SVGPathElement | null)[]>([])
+  const backRingRefs = useRef<(SVGPathElement | null)[]>([])
+  const frontRingRefs = useRef<(SVGPathElement | null)[]>([])
   const electronRefs = useRef<(SVGCircleElement | null)[]>([])
 
   useEffect(() => {
     const paint = (elapsed: number) => {
       const frame = atomFrame(elapsed)
-      frame.rings.forEach((d, i) => ringRefs.current[i]?.setAttribute('d', d))
+      frame.rings.forEach((ring, i) => {
+        backRingRefs.current[i]?.setAttribute('d', ring.back)
+        frontRingRefs.current[i]?.setAttribute('d', ring.front)
+      })
       frame.electrons.forEach((electron, i) => {
         const node = electronRefs.current[i]
         if (!node) return
@@ -209,36 +248,22 @@ function Orbit() {
   }, [reduced])
 
   return <svg className="orbit" aria-hidden="true" viewBox="-200 -180 400 360" fill="none">
-    <defs>
-      <radialGradient id="sphere-gold" cx="35%" cy="30%" r="70%">
-        <stop offset="0%" stopColor="#fff3c4" />
-        <stop offset="45%" stopColor="#d2982b" />
-        <stop offset="100%" stopColor="#7c530d" />
-      </radialGradient>
-      <radialGradient id="sphere-ink" cx="35%" cy="30%" r="70%">
-        <stop offset="0%" stopColor="#6e8f98" />
-        <stop offset="45%" stopColor="#164f5a" />
-        <stop offset="100%" stopColor="#062a31" />
-      </radialGradient>
-      <radialGradient id="sphere-green" cx="35%" cy="30%" r="70%">
-        <stop offset="0%" stopColor="#69c3a8" />
-        <stop offset="50%" stopColor="#0a7d5d" />
-        <stop offset="100%" stopColor="#054433" />
-      </radialGradient>
-    </defs>
     <g stroke="currentColor">
       <circle r="142" strokeDasharray="2 6" />
       <path d="M-198 0H198 M0 -158V158" opacity=".25" />
     </g>
     <g ref={atomRef}>
       {orbits.map(({ angle }, i) =>
-        <path key={`ring-${angle}`} className="orbit-ring" ref={el => { ringRefs.current[i] = el }}
-          d={initialFrame.rings[i]} stroke="currentColor" strokeWidth="3" strokeLinejoin="round" />)}
-      <circle className="nucleus" ref={nucleusRef} r="27" fill="url(#sphere-green)" />
-      {orbits.map(({ angle, tone }, i) =>
+        <path key={`ring-back-${angle}`} className="orbit-ring ring-back" ref={el => { backRingRefs.current[i] = el }}
+          d={initialFrame.rings[i].back} stroke="currentColor" strokeWidth="3" strokeLinejoin="round" />)}
+      <circle className="nucleus" ref={nucleusRef} r="27" fill="currentColor" />
+      {orbits.map(({ angle }, i) =>
+        <path key={`ring-front-${angle}`} className="orbit-ring ring-front" ref={el => { frontRingRefs.current[i] = el }}
+          d={initialFrame.rings[i].front} stroke="currentColor" strokeWidth="3" strokeLinejoin="round" />)}
+      {orbits.map(({ angle, fill }, i) =>
         <circle key={`electron-${angle}`} className="electron" ref={el => { electronRefs.current[i] = el }}
           cx={initialFrame.electrons[i].x.toFixed(2)} cy={initialFrame.electrons[i].y.toFixed(2)}
-          r={initialFrame.electrons[i].r.toFixed(2)} fill={`url(#sphere-${tone})`} stroke="none" />)}
+          r={initialFrame.electrons[i].r.toFixed(2)} fill={fill} stroke="none" />)}
     </g>
   </svg>
 }
