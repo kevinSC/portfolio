@@ -4,7 +4,7 @@ import { createElement } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { createServer } from 'vite'
 
-test('renders full-stack positioning, capabilities, experience and all four projects in the default Spanish view', async t => {
+test('renders developer positioning, animated capabilities, education and all four projects in the default Spanish view', async t => {
   const vite = await createServer({
     server: { middlewareMode: true, hmr: false, watch: null },
     optimizeDeps: { noDiscovery: true },
@@ -19,13 +19,13 @@ test('renders full-stack positioning, capabilities, experience and all four proj
   assert.doesNotMatch(html, /Ver proyectos|Frontend con React|Frontend with React/)
   assert.doesNotMatch(html, /href="#projects"/)
   assert.match(html, /<h2 id="capabilities"[^>]*>Capacidades<\/h2>/)
-  assert.match(html, /<h2 id="experience"[^>]*>Experiencia<\/h2>/)
+  assert.match(html, /<ul class="capabilities">/)
+  assert.match(html, /<ul class="tags">/)
+  assert.doesNotMatch(html, /class="chips"|class="experience"/)
   assert.match(html, /<h2 id="projects"[^>]*>Proyectos<\/h2>/)
-  assert.match(html, /Maquicardan · Freelance/)
-  assert.match(html, /Fenalco Antioquia/)
-  assert.match(html, /1\.200 empresas/)
-  assert.match(html, /preparar propuestas de boda a medida/)
-  assert.match(html, /Formación/)
+  assert.match(html, /<h2 id="education"[^>]*>Formación<\/h2>/)
+  assert.doesNotMatch(html, /Experiencia|Experience|Maquicardan|Fenalco/)
+  assert.doesNotMatch(html, /preparar propuestas de boda a medida/)
   assert.match(html, /Ingeniería Física — Universidad Nacional de Colombia/)
   assert.match(html, /Análisis de Datos — MinTIC \/ IU Training, 159 h/)
   assert.match(html, /Introduction to Linux \(LFS101x\)/)

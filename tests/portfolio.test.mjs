@@ -78,8 +78,8 @@ test('production landing page: responsive layout and bilingual keyboard navigati
     const body = await evaluate('document.body.innerText')
     assert.match(body, /6 años en TI, 4 en desarrollo full stack/)
     assert.match(body, /Capacidades/)
-    assert.match(body, /Experiencia/)
-    assert.doesNotMatch(body, /Ver proyectos/)
+    assert.match(body, /Formación/)
+    assert.doesNotMatch(body, /Experiencia|Maquicardan|Ver proyectos/)
     assert.equal(await evaluate('document.querySelector(\'.actions a[href^="mailto:"]\')?.getAttribute("href")'),
       'mailto:cufinoks@gmail.com')
     assert.equal(await evaluate('document.querySelector(\'a[href="#projects"]\') === null'), true)
@@ -115,8 +115,7 @@ test('production landing page: responsive layout and bilingual keyboard navigati
     const englishBody = await evaluate('document.body.innerText')
     assert.match(englishBody, /6 years in IT, 4 in full-stack development/)
     assert.match(englishBody, /Capabilities/)
-    assert.match(englishBody, /Experience/)
-    assert.doesNotMatch(englishBody, /View projects/)
+    assert.doesNotMatch(englishBody, /Experience|View projects/)
     assert.equal(await evaluate('document.querySelector("h2").innerText'), 'Capabilities')
     assert.match(await evaluate('document.querySelector("article p").innerText'), /Rust.*Lua/)
     assert.match(await evaluate('document.querySelector("article:last-child p").innerText'), /React.*JSX/)
@@ -128,5 +127,23 @@ test('production landing page: responsive layout and bilingual keyboard navigati
     assert.equal(await evaluate('document.querySelector("h2").innerText'), 'Capacidades')
     assert.match(await evaluate('document.title'), /Portafolio/)
     assert.match(await evaluate('document.title'), /Desarrollador y arquitecto de sistemas/)
+    assert.equal(await evaluate('document.querySelectorAll(".capabilities > li").length'), 4)
+    await evaluate('document.querySelector(".capabilities").scrollIntoView()')
+    const revealResult = await page('Runtime.evaluate', {
+      expression: `new Promise(resolve => {
+        const started = performance.now()
+        function check() {
+          const list = document.querySelector('.capabilities')
+          const last = list?.lastElementChild?.querySelector('.tags > li:last-child')
+          if (list?.classList.contains('is-visible') && last && getComputedStyle(last).opacity === '1') resolve(true)
+          else if (performance.now() - started > 2500) resolve(false)
+          else setTimeout(check, 40)
+        }
+        check()
+      })`,
+      awaitPromise: true,
+      returnByValue: true,
+    })
+    assert.equal(revealResult.result.value, true)
   }
 })

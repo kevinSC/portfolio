@@ -1,4 +1,5 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
+import type { CSSProperties } from 'react'
 import { createRoot } from 'react-dom/client'
 import './style.css'
 
@@ -87,52 +88,6 @@ const capabilitiesEn = [
   },
 ]
 
-const experience = [
-  {
-    role: 'Desarrollador Full Stack',
-    roleEn: 'Full-Stack Developer',
-    org: 'Maquicardan · Freelance',
-    orgEn: 'Maquicardan · Freelance',
-    period: 'Feb 2026 – Dec 2026',
-    es: [
-      'Construí un ERP y CRM a medida con React, TypeScript, Rust y PostgreSQL para gestionar clientes y servicios.',
-      'Simplifiqué el registro de servicios con formularios paso a paso en una PWA instalable para móvil y escritorio.',
-    ],
-    en: [
-      'Built a custom ERP and CRM with React, TypeScript, Rust and PostgreSQL to manage customers and services.',
-      'Simplified service registration with step-by-step forms in an installable PWA for mobile and desktop.',
-    ],
-  },
-  {
-    role: 'Analista de Soporte de Aplicaciones',
-    roleEn: 'Application Support Analyst',
-    org: 'Fenalco Antioquia',
-    orgEn: 'Fenalco Antioquia',
-    period: 'Oct 2020 – Feb 2026',
-    es: [
-      'Desarrollé aplicaciones web y el equipo automatizó la aprobación de facturas, reduciendo la espera de meses a dos horas.',
-      'Apoyé la automatización de los reportes diarios de Fenalcobra (500 a 800 registros por día) y guié a clientes a conectar sus sistemas a Factible, usada por más de 1.200 empresas.',
-    ],
-    en: [
-      'Built web applications and helped automate invoice approval, cutting the wait from months to two hours.',
-      'Helped automate Fenalcobra daily reports (500 to 800 records per day) and guided clients to connect their systems to Factible, used by more than 1,200 companies.',
-    ],
-  },
-  {
-    role: 'Desarrollador de IA conversacional',
-    roleEn: 'Conversational AI Developer',
-    org: 'Freelance · Eventos y catering',
-    orgEn: 'Freelance · Events and catering',
-    period: 'Mar 2026 – May 2026',
-    es: [
-      'Construí un asistente conversacional con RAG para recopilar preferencias de clientes y preparar propuestas de boda a medida.',
-    ],
-    en: [
-      'Built a conversational assistant with RAG to gather client preferences and help wedding planners tailor proposals.',
-    ],
-  },
-]
-
 const education = [
   {
     es: 'Ingeniería Física — Universidad Nacional de Colombia, Medellín (en curso)',
@@ -169,11 +124,29 @@ export function App() {
   const brand = es ? 'Portafolio' : 'Portfolio'
   const title = es ? 'Desarrollador y arquitecto de sistemas' : 'Developer and systems architect'
   const groups = es ? capabilities : capabilitiesEn
+  const capabilitiesRef = useRef<HTMLUListElement>(null)
 
   useEffect(() => {
     document.documentElement.lang = lang
     document.title = `${brand} · ${title}`
   }, [lang, brand, title])
+
+  useEffect(() => {
+    const list = capabilitiesRef.current
+    if (!list) return
+    if (!('IntersectionObserver' in window) || matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      list.classList.add('is-visible')
+      return
+    }
+    const observer = new IntersectionObserver(entries => {
+      if (entries.some(entry => entry.isIntersecting)) {
+        list.classList.add('is-visible')
+        observer.disconnect()
+      }
+    }, { threshold: 0.15 })
+    observer.observe(list)
+    return () => observer.disconnect()
+  }, [])
 
   return <>
     <header>
@@ -205,37 +178,16 @@ export function App() {
       </div>
       <section aria-labelledby="capabilities">
         <h2 id="capabilities">{es ? 'Capacidades' : 'Capabilities'}</h2>
-        <ul className="capabilities">
-          {groups.map(({ title, items }) =>
-            <li key={title}>
+        <ul className="capabilities" ref={capabilitiesRef}>
+          {groups.map(({ title, items }, i) =>
+            <li key={title} style={{ transitionDelay: `${i * 80}ms` }}>
               <h3>{title}</h3>
-              <ul className="chips">
-                {items.map(item => <li key={item}>{item}</li>)}
+              <ul className="tags">
+                {items.map((item, j) =>
+                  <li key={item} style={{ '--delay': `${110 + i * 80 + j * 40}ms` } as CSSProperties}>{item}</li>)}
               </ul>
             </li>)}
         </ul>
-      </section>
-      <section aria-labelledby="experience">
-        <h2 id="experience">{es ? 'Experiencia' : 'Experience'}</h2>
-        <ol className="experience">
-          {experience.map(entry =>
-            <li key={entry.role}>
-              <div className="role">
-                <h3>{es ? entry.role : entry.roleEn}</h3>
-                <span className="period">{entry.period}</span>
-              </div>
-              <p className="org">{es ? entry.org : entry.orgEn}</p>
-              <ul>
-                {entry[lang].map(point => <li key={point}>{point}</li>)}
-              </ul>
-            </li>)}
-        </ol>
-        <div className="education">
-          <h3>{es ? 'Formación' : 'Education'}</h3>
-          <ul>
-            {education.map(item => <li key={item.es}>{item[lang]}</li>)}
-          </ul>
-        </div>
       </section>
       <section aria-labelledby="projects">
         <h2 id="projects" tabIndex={-1}>{es ? 'Proyectos' : 'Projects'}</h2>
@@ -255,6 +207,12 @@ export function App() {
               </div>
             </article>)}
         </div>
+      </section>
+      <section aria-labelledby="education">
+        <h2 id="education">{es ? 'Formación' : 'Education'}</h2>
+        <ul className="education-list">
+          {education.map(item => <li key={item.es}>{item[lang]}</li>)}
+        </ul>
       </section>
     </main>
     <footer>
