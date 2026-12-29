@@ -2,7 +2,9 @@
 
 A bilingual developer portfolio built with React and TypeScript. The default
 interface uses neutral Spanish. Switch to English with the ES/EN controls.
-The four project cards describe Nexo, SeatFlow, Physics Lab and Forma.
+The four project cards describe Nexo, SeatFlow, Physics Lab and Forma and
+link to their live demos and GitHub repositories. The header and footer link to
+the author's GitHub profile, LinkedIn profile and this repository.
 
 ## Run locally
 
@@ -26,7 +28,7 @@ the production page in Chromium. Set `CHROME_BIN` if the executable is not
 available as `chromium` on the PATH.
 
 - At 320, 768 and 1440 px, expect one, two and four columns without overflow.
-- Use Tab and Enter to select English and follow **View concepts** to the
+- Use Tab and Enter to select English and follow **View projects** to the
   projects heading. Switch back to Spanish and check the page title.
 - Review the copy and illustrations in `src/main.tsx` before publishing.
   The responsive styles and color palette are in `src/style.css`.

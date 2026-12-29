@@ -75,7 +75,18 @@ test('production landing page: responsive layout and bilingual keyboard navigati
     assert.deepEqual(await evaluate('[...document.querySelectorAll("h3")].map(h => h.innerText)'),
       ['Nexo', 'SeatFlow', 'Physics Lab', 'Forma'])
     assert.equal(await evaluate('document.documentElement.lang'), 'es')
-    assert.match(await evaluate('document.body.innerText'), /Ver propuestas/)
+    assert.match(await evaluate('document.body.innerText'), /Ver proyectos/)
+    assert.deepEqual(await evaluate(`[...document.querySelectorAll("article .links a")].map(a => a.getAttribute("href"))`), [
+      'https://github.com/kevinSC/nexo',
+      'https://seatflow.amplify.app',
+      'https://github.com/kevinSC/seatflow',
+      'https://physics-lab.amplify.app',
+      'https://github.com/kevinSC/physics-lab',
+      'https://forma.amplify.app',
+      'https://github.com/kevinSC/forma',
+    ])
+    assert.ok(await evaluate(`[...document.querySelectorAll('a[target="_blank"]')].every(a => a.rel === 'noreferrer')`))
+    assert.equal(await evaluate('document.querySelector("footer a[href=\\"https://github.com/kevinSC/portfolio\\"]") !== null'), true)
     const fits = 'document.documentElement.scrollWidth === document.documentElement.clientWidth'
     assert.ok(await evaluate(fits))
     assert.equal(await evaluate('getComputedStyle(document.querySelector(".grid")).gridTemplateColumns.split(" ").length'),
@@ -86,7 +97,8 @@ test('production landing page: responsive layout and bilingual keyboard navigati
     await key('Enter', 13)
     assert.equal(await evaluate('document.documentElement.lang'), 'en')
     assert.equal(await evaluate('document.activeElement.getAttribute("aria-pressed")'), 'true')
-    assert.match(await evaluate('document.body.innerText'), /View concepts/)
+    assert.match(await evaluate('document.body.innerText'), /View projects/)
+    assert.equal(await evaluate('document.querySelector("h2").innerText'), 'Projects')
     assert.match(await evaluate('document.querySelector("article p").innerText'), /Rust.*Lua/)
     assert.match(await evaluate('document.querySelector("article:last-child p").innerText'), /React.*JSX/)
     assert.ok(await evaluate(fits))
