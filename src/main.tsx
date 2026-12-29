@@ -108,13 +108,17 @@ function Orbit() {
     <g stroke="currentColor">
       <circle r="142" strokeDasharray="2 6" />
       <path d="M-198 0H198 M0 -158V158" opacity=".25" />
-      {[0, 60, 120].map(angle =>
-        <ellipse key={angle} rx="160" ry="59" transform={`rotate(${angle})`} strokeWidth="3" />)}
     </g>
-    <circle r="27" fill="currentColor" />
-    <circle cx="160" r="10" fill="var(--gold)" />
-    <circle cx="-80" cy="-138.56" r="7" fill="var(--ink)" />
-    <circle cx="-80" cy="138.56" r="7" fill="var(--ink)" />
+    <g className="orbit-spinner">
+      <g stroke="currentColor">
+        {[0, 60, 120].map(angle =>
+          <ellipse key={angle} rx="160" ry="59" transform={`rotate(${angle})`} strokeWidth="3" />)}
+      </g>
+      <circle r="27" fill="currentColor" />
+      <circle cx="160" r="10" fill="var(--gold)" />
+      <circle cx="-80" cy="-138.56" r="7" fill="var(--ink)" />
+      <circle cx="-80" cy="138.56" r="7" fill="var(--ink)" />
+    </g>
   </svg>
 }
 

@@ -134,6 +134,7 @@ test('production landing page: responsive layout and bilingual keyboard navigati
     assert.match(await evaluate('document.title'), /Portafolio/)
     assert.match(await evaluate('document.title'), /Desarrollador y arquitecto de sistemas/)
     assert.equal(await evaluate('document.querySelectorAll(".capabilities > li").length'), 4)
+    assert.equal(await evaluate('getComputedStyle(document.querySelector(".orbit-spinner")).animationName'), 'orbit-spin')
     await evaluate('document.querySelector(".capabilities").scrollIntoView()')
     const revealResult = await page('Runtime.evaluate', {
       expression: `new Promise(resolve => {

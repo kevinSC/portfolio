@@ -33,7 +33,8 @@ available as `chromium` on the PATH.
 - At 320, 768 and 1440 px, expect one, two and four project columns without
   overflow, along with the responsive capabilities list and education list.
   Scroll to the capabilities section and confirm the rows and tags reveal
-  progressively; with reduced motion enabled they are visible immediately.
+  progressively; the hero atom rotates slowly. With reduced motion enabled the
+  capabilities are visible immediately and the atom stays still.
 - Use Tab and Enter to select English, check that the hero, capabilities and
   education switch copy, and confirm the next Tab lands on the contact
   `mailto:` link. Switch back to Spanish and check the page title includes
