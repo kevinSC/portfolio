@@ -12,9 +12,10 @@ const projects = [
     es: ['Plataforma configurable', 'Núcleo en Rust independiente del dominio: Lua propone datos y vistas, Rust los valida y PostgreSQL aplica las restricciones de persistencia.'],
     en: ['Configurable platform', 'Domain-neutral Rust core: Lua proposes data and views, Rust validates them and PostgreSQL enforces persistence constraints.'],
     repo: 'https://github.com/kevinSC/nexo',
-    art: <><path d="M25 56 60 24 95 56 60 88Z M25 56H95" />
-      {[[25,56],[60,24],[95,56],[60,88]].map(([x,y]) =>
-        <circle key={y+x} cx={x} cy={y} r="9" fill="var(--ink)" />)}</>,
+    art: <><path className="nexo-links" d="M25 56 60 24 95 56 60 88Z M25 56H95" />
+      {[[25,56],[60,24],[95,56],[60,88]].map(([x,y], i) =>
+        <circle key={y+x} className="nexo-node" style={{ '--i': i } as CSSProperties}
+          cx={x} cy={y} r="9" fill="var(--ink)" />)}</>,
   },
   {
     name: 'SeatFlow',
@@ -24,7 +25,9 @@ const projects = [
     demo: 'https://seatflow.amplify.app',
     repo: 'https://github.com/kevinSC/seatflow',
     art: <>{Array.from({ length: 12 }, (_, i) =>
-      <rect key={i} x={16 + i%4 * 23} y={25 + Math.floor(i/4)*23}
+      <rect key={i} className={i === 5 || i === 6 ? 'seat seat-selected' : 'seat'}
+        style={{ '--i': i } as CSSProperties}
+        x={16 + i%4 * 23} y={25 + Math.floor(i/4)*23}
         width="16" height="16" rx="4" fill={i === 5 || i === 6 ? 'currentColor' : 'none'} />)}</>,
   },
   {
@@ -35,8 +38,8 @@ const projects = [
     demo: 'https://physics-lab.amplify.app',
     repo: 'https://github.com/kevinSC/physics-lab',
     art: <><path d="M12 90H108 M15 90Q60 -42 105 90" />
-      <path d="M15 90Q55 12 95 90" strokeDasharray="4 5" />
-      <circle cx="75" cy="31" r="7" fill="currentColor" /></>,
+      <path className="physics-compare" d="M15 90Q55 12 95 90" strokeDasharray="4 5" />
+      <circle className="physics-ball" cx="60" cy="24" r="7" fill="currentColor" /></>,
   },
   {
     name: 'Forma',
@@ -45,8 +48,10 @@ const projects = [
     en: ['Interface design', 'Choose a React component, adjust its properties and copy the matching JSX.'],
     demo: 'https://forma.amplify.app',
     repo: 'https://github.com/kevinSC/forma',
-    art: <><circle cx="40" cy="36" r="16" /><rect x="61" y="20" width="32" height="32" rx="5" />
-      <path d="M22 91 40 59 58 91Z" /><circle cx="77" cy="76" r="16" fill="currentColor" /></>,
+    art: <><circle className="forma-shape forma-circle" cx="40" cy="36" r="16" />
+      <rect className="forma-shape forma-rect" x="61" y="20" width="32" height="32" rx="5" />
+      <path className="forma-shape forma-triangle" d="M22 91 40 59 58 91Z" />
+      <circle className="forma-filled" cx="77" cy="76" r="16" fill="currentColor" /></>,
   },
 ]
 

@@ -56,6 +56,33 @@ h2::after { content: ''; height: 1px; background: #bbc9c3; flex: 1; }
 .education-list { display: grid; gap: .35rem; margin: 0; padding-left: 1.2rem; }
 article { display: flex; flex-direction: column; padding: 1.5rem; border-radius: 1.2rem; color: white; background: var(--ink); }
 article svg { display: block; width: 7rem; margin: 0 auto 1.5rem; color: #81e3bc; }
+.nexo-links { stroke-dasharray: 5 4; animation: nexo-flow 2.4s linear infinite; }
+@keyframes nexo-flow { to { stroke-dashoffset: -18; } }
+.nexo-node { transform-box: fill-box; transform-origin: center; animation: nexo-node 3.2s ease-in-out infinite; animation-delay: calc(var(--i) * 0.4s); }
+@keyframes nexo-node { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.22); } }
+.seat { transform-box: fill-box; transform-origin: center; animation: seat-wave 3.6s ease-in-out infinite; animation-delay: calc(var(--i) * 120ms); }
+@keyframes seat-wave { 0%, 100% { transform: scale(1); opacity: .75; } 50% { transform: scale(1.06); opacity: 1; } }
+.seat-selected { animation-name: seat-pick; }
+@keyframes seat-pick { 0%, 100% { transform: scale(.95); } 50% { transform: scale(1.16); } }
+.physics-compare { animation: physics-dash 2.4s linear infinite; }
+@keyframes physics-dash { to { stroke-dashoffset: -9; } }
+.physics-ball { animation: physics-flight 3.2s linear infinite; }
+@keyframes physics-flight {
+  0% { cx: 15px; cy: 90px; opacity: 0; }
+  10%, 90% { opacity: 1; }
+  25% { cx: 37.5px; cy: 40.5px; }
+  50% { cx: 60px; cy: 24px; }
+  75% { cx: 82.5px; cy: 40.5px; }
+  100% { cx: 105px; cy: 90px; opacity: 0; }
+}
+.forma-shape, .forma-filled { transform-box: fill-box; transform-origin: center; animation: forma-float 3.6s ease-in-out infinite; }
+.forma-circle { animation-delay: .15s; }
+.forma-triangle { animation-delay: .45s; }
+.forma-filled { animation: forma-pulse 3.6s ease-in-out infinite; animation-delay: .6s; }
+@keyframes forma-float { 0%, 100% { transform: translateY(0) rotate(0deg); } 50% { transform: translateY(-3px) rotate(-4deg); } }
+@keyframes forma-pulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.16); } }
+.forma-rect { animation: forma-rect 3.6s ease-in-out infinite; }
+@keyframes forma-rect { 0%, 100% { rx: 5px; transform: translateY(0); } 50% { rx: 15px; transform: translateY(-3px); } }
 article:nth-child(even) svg, small { color: #ffd07a; }
 small { font: bold .82rem/1.5 monospace; }
 h3 { font-size: 1.65rem; margin: .3rem 0; letter-spacing: -.035em; }
@@ -77,4 +104,5 @@ footer a { padding: .5rem .9rem; font-size: .88rem; }
 @media (prefers-reduced-motion: reduce) {
   .capabilities > li, .tags li { opacity: 1; transform: none; transition: none; }
   .orbit-dotted, .orbit-axes { animation: none; }
+  .nexo-links, .nexo-node, .seat, .physics-compare, .physics-ball, .forma-shape, .forma-filled, .forma-rect { animation: none; }
 }

@@ -142,6 +142,14 @@ test('production landing page: responsive layout and bilingual keyboard navigati
     assert.equal(await evaluate('document.querySelector(".nucleus").getAttribute("fill")'), 'currentColor')
     assert.equal(await evaluate('getComputedStyle(document.querySelector(".orbit-dotted")).animationName'), 'orbit-dash')
     assert.equal(await evaluate('getComputedStyle(document.querySelector(".orbit-axes")).animationName'), 'orbit-axes-turn')
+    assert.equal(await evaluate(`[
+      '.nexo-links', '.nexo-node', '.seat', '.seat-selected',
+      '.physics-compare', '.physics-ball',
+      '.forma-circle', '.forma-rect', '.forma-filled'
+    ].every(selector => {
+      const el = document.querySelector(selector)
+      return el && getComputedStyle(el).animationName !== 'none'
+    })`), true)
     const electronFills = await evaluate('[...document.querySelectorAll(".electron")].map(el => el.getAttribute("fill"))')
     assert.equal(electronFills.filter(fill => fill === 'var(--gold)').length, 1)
     assert.ok(electronFills.every(fill => fill === 'var(--gold)' || fill === 'var(--ink)'))
@@ -158,6 +166,7 @@ test('production landing page: responsive layout and bilingual keyboard navigati
         positions: [...document.querySelectorAll('.electron')].map(el => [el.getAttribute('cx'), el.getAttribute('cy')]),
         radii: [...document.querySelectorAll('.electron')].map(el => el.getAttribute('r')),
         rings: [...document.querySelectorAll('.orbit-ring')].map(el => el.getAttribute('d')),
+        ballX: getComputedStyle(document.querySelector('.physics-ball')).cx,
       }))()`
       const start = await evaluate(snapshot)
       await page('Runtime.evaluate', { expression: 'new Promise(resolve => setTimeout(resolve, 500))', awaitPromise: true })
@@ -165,6 +174,7 @@ test('production landing page: responsive layout and bilingual keyboard navigati
       assert.notDeepEqual(end.positions, start.positions)
       assert.notDeepEqual(end.radii, start.radii)
       assert.notDeepEqual(end.rings, start.rings)
+      assert.notEqual(end.ballX, start.ballX)
     }
     await evaluate('document.querySelector(".capabilities").scrollIntoView()')
     const revealResult = await page('Runtime.evaluate', {
@@ -212,12 +222,15 @@ test('production landing page: responsive layout and bilingual keyboard navigati
         const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches
         const guidesStill = getComputedStyle(dotted).animationName === 'none'
           && getComputedStyle(axes).animationName === 'none'
+        const projectArt = [...document.querySelectorAll(
+          '.nexo-links, .nexo-node, .seat, .physics-compare, .physics-ball, .forma-shape, .forma-filled, .forma-rect')]
+        const projectsStill = projectArt.length > 0 && projectArt.every(el => getComputedStyle(el).animationName === 'none')
         if (!first) {
           first = snapshot()
           setTimeout(check, 400)
           return
         }
-        resolve(visible && reduced && guidesStill && snapshot() === first)
+        resolve(visible && reduced && guidesStill && projectsStill && snapshot() === first)
       }
       check()
     })`,

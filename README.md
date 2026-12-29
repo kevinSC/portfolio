@@ -37,13 +37,17 @@ available as `chromium` on the PATH.
   into back and front halves so the nucleus sits centered between them, while
   flat-filled electrons travel along the orbits with depth-based size and
   occlusion. The dotted guide advances its dashes while the axes turn slowly.
-  With reduced motion enabled the capabilities are visible immediately and the
-  atom, its guides and electrons stay still.
+  Project graphics animate according to their subject: Nexo flows data through
+  its links and pulses nodes, SeatFlow waves seats and pulses the selected pair,
+  Physics Lab sends the ball along the trajectory with the dashed comparison
+  curve advancing, and Forma floats its shapes while the rectangle changes
+  corner radius. With reduced motion enabled the capabilities are visible
+  immediately and all atom, guide and project animations stay still.
 - Use Tab and Enter to select English, check that the hero, capabilities and
   education switch copy, and confirm the next Tab lands on the contact
   `mailto:` link. Switch back to Spanish and check the page title includes
   `Portafolio · Desarrollador y arquitecto de sistemas`.
-- Review the bilingual copy, capabilities, experience, project stacks and
+- Review the bilingual copy, capabilities, education, project stacks and
   illustrations in `src/main.tsx` before publishing.
   The responsive styles and color palette are in `src/style.css`.
 
